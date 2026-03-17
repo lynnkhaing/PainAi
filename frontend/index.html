@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Insight Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['DM Sans', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: { 50: '#fafafa', 100: '#f4f4f5', 200: '#e4e4e7', 800: '#27272a', 900: '#18181b' },
+            accent: { 500: '#6366f1', 600: '#4f46e5' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .progress-bar { transition: width 0.3s ease; }
+    .agent-card { transition: all 0.25s ease; }
+    .result-section { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    .animate-pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+  </style>
+</head>
+<body class="font-sans bg-surface-50 text-surface-900 min-h-screen antialiased">
+  <!-- Progress bar (top) -->
+  <div id="progress-bar" class="fixed top-0 left-0 right-0 h-1 bg-surface-200 z-50 hidden">
+    <div class="progress-bar h-full bg-accent-500 rounded-r" style="width: 0%"></div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <!-- 1. Header -->
+    <header class="text-center mb-8 sm:mb-10">
+      <h1 class="text-3xl sm:text-4xl font-bold text-surface-900 tracking-tight">Customer Insight Agent</h1>
+      <p class="mt-2 text-surface-600 text-base sm:text-lg">Turn customer complaints into ranked product opportunities</p>
+    </header>
+
+    <!-- 2. Input -->
+    <section class="mb-8 sm:mb-10">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="topic-input"
+          type="text"
+          placeholder="Enter a product or topic (e.g., food delivery apps, online learning, fitness trackers)"
+          class="flex-1 px-4 py-3 rounded-xl border border-surface-200 bg-white shadow-sm focus:ring-2 focus:ring-accent-500 focus:border-accent-500 outline-none transition text-surface-900 placeholder-surface-400"
+        />
+        <button
+          id="run-btn"
+          class="px-6 py-3 rounded-xl bg-accent-500 hover:bg-accent-600 text-white font-semibold shadow-md hover:shadow-lg transition disabled:opacity-60 disabled:cursor-not-allowed shrink-0"
+        >
+          Run Analysis
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Agent Pipeline -->
+    <section class="mb-10">
+      <h2 class="text-sm font-semibold text-surface-500 uppercase tracking-wider mb-4">Agent pipeline</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div id="agent-1" class="agent-card rounded-xl border border-surface-200 bg-white p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-surface-100 flex items-center justify-center text-surface-600 shrink-0">🔍</div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-surface-900">Find Complaints</h3>
+              <p class="text-sm text-surface-500 mt-0.5">Scout Agent gathers complaint data</p>
+              <p id="agent-1-status" class="text-xs mt-2 text-surface-400">Idle</p>
+            </div>
+          </div>
+        </div>
+        <div id="agent-2" class="agent-card rounded-xl border border-surface-200 bg-white p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-surface-100 flex items-center justify-center text-surface-600 shrink-0">📋</div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-surface-900">Extract Pain Points</h3>
+              <p class="text-sm text-surface-500 mt-0.5">Extractor Agent identifies issues</p>
+              <p id="agent-2-status" class="text-xs mt-2 text-surface-400">Idle</p>
+            </div>
+          </div>
+        </div>
+        <div id="agent-3" class="agent-card rounded-xl border border-surface-200 bg-white p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-surface-100 flex items-center justify-center text-surface-600 shrink-0">🏷️</div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-surface-900">Cluster Themes</h3>
+              <p class="text-sm text-surface-500 mt-0.5">Cluster Agent groups patterns</p>
+              <p id="agent-3-status" class="text-xs mt-2 text-surface-400">Idle</p>
+            </div>
+          </div>
+        </div>
+        <div id="agent-4" class="agent-card rounded-xl border border-surface-200 bg-white p-4 shadow-sm">
+          <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-surface-100 flex items-center justify-center text-surface-600 shrink-0">🎯</div>
+            <div class="min-w-0">
+              <h3 class="font-semibold text-surface-900">Generate & Rank Opportunities</h3>
+              <p class="text-sm text-surface-500 mt-0.5">Opportunity Agent prioritizes solutions</p>
+              <p id="agent-4-status" class="text-xs mt-2 text-surface-400">Idle</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Results (hidden until complete) -->
+    <section id="results-section" class="result-section hidden">
+      <h2 class="text-sm font-semibold text-surface-500 uppercase tracking-wider mb-4">Results</h2>
+      <div class="space-y-6">
+        <!-- A. Complaints -->
+        <div class="rounded-xl border border-surface-200 bg-white p-4 sm:p-5 shadow-sm">
+          <h3 class="font-semibold text-surface-900 mb-3">Complaint feed</h3>
+          <ul id="complaints-list" class="max-h-48 overflow-y-auto space-y-2 text-sm text-surface-600"></ul>
+        </div>
+        <!-- B. Pain points -->
+        <div class="rounded-xl border border-surface-200 bg-white p-4 sm:p-5 shadow-sm">
+          <h3 class="font-semibold text-surface-900 mb-3">Pain points</h3>
+          <ul id="pain-points-list" class="list-disc list-inside space-y-1 text-sm text-surface-600"></ul>
+        </div>
+        <!-- C. Themes -->
+        <div class="rounded-xl border border-surface-200 bg-white p-4 sm:p-5 shadow-sm">
+          <h3 class="font-semibold text-surface-900 mb-3">Themes</h3>
+          <div id="themes-list" class="flex flex-wrap gap-2"></div>
+        </div>
+        <!-- D. Opportunities + Top recommendation -->
+        <div class="rounded-xl border border-surface-200 bg-white p-4 sm:p-5 shadow-sm">
+          <h3 class="font-semibold text-surface-900 mb-3">Opportunities ranking</h3>
+          <div id="opportunities-list" class="space-y-3"></div>
+          <div id="top-opportunity-card" class="mt-4 p-4 rounded-lg bg-accent-500/10 border border-accent-500/20 hidden">
+            <p class="text-xs font-semibold text-accent-600 uppercase tracking-wider">Top recommendation</p>
+            <p id="top-opportunity-title" class="font-semibold text-surface-900 mt-1"></p>
+            <p id="top-opportunity-reason" class="text-sm text-surface-600 mt-1"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // For Vercel/production: set your backend URL (no trailing slash), then redeploy.
+    // window.__PAINAI_API_URL__ = 'https://your-backend.railway.app';
+    const API_BASE = window.__PAINAI_API_URL__ || ((window.location.port === '8000' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) ? '' : 'http://localhost:8000');
+    const AGENT_IDS = ['agent-1', 'agent-2', 'agent-3', 'agent-4'];
+    const AGENT_NAMES = { Scout: 1, Extractor: 2, Cluster: 3, Opportunity: 4 };
+
+    // Demo data (fallback when backend unavailable or for offline demo)
+    const DEMO_RESULT = {
+      topic: 'food delivery apps',
+      complaints_found: [
+        'Orders always arrive late and the food is cold.',
+        'Delivery fees keep going up with no transparency.',
+        'Support never responds when something is wrong.',
+        'The app crashes every time I try to reorder.',
+        'Restaurant options are limited in my area.',
+        'I was charged twice and had to fight for a refund.',
+      ],
+      pain_points_raw: '1. Late/cold delivery\n2. Unclear fees\n3. Poor support\n4. App instability\n5. Limited selection\n6. Billing/refund issues',
+      clusters: [
+        { theme: 'Delivery & quality', pain_points: ['Late/cold delivery'], evidence: ['Orders always arrive late and the food is cold.'] },
+        { theme: 'Pricing & transparency', pain_points: ['Unclear fees', 'Billing issues'], evidence: ['Delivery fees keep going up with no transparency.'] },
+        { theme: 'Support & reliability', pain_points: ['Poor support', 'App instability'], evidence: ['Support never responds when something is wrong.'] },
+      ],
+      top_recommendation: {
+        top_opportunity: 'Real-time delivery tracking with ETA and temperature status',
+        reason: 'Addresses the biggest complaint (late/cold) and builds trust through transparency.',
+      },
+    };
+
+    const progressBar = document.getElementById('progress-bar');
+    const progressFill = progressBar?.querySelector('.progress-bar');
+    const runBtn = document.getElementById('run-btn');
+    const topicInput = document.getElementById('topic-input');
+    const resultsSection = document.getElementById('results-section');
+
+    function setProgress(pct) {
+      if (!progressBar || !progressFill) return;
+      progressBar.classList.remove('hidden');
+      progressFill.style.width = pct + '%';
+      if (pct >= 100) setTimeout(() => progressBar.classList.add('hidden'), 300);
+    }
+
+    function setAgentStatus(index, status, label) {
+      const el = document.getElementById(AGENT_IDS[index]);
+      const statusEl = document.getElementById(AGENT_IDS[index] + '-status');
+      if (!el || !statusEl) return;
+      el.classList.remove('ring-2', 'ring-accent-500', 'ring-green-500');
+      statusEl.textContent = label || (status === 'running' ? 'Running…' : status === 'complete' ? 'Complete' : 'Idle');
+      if (status === 'running') {
+        el.classList.add('ring-2', 'ring-accent-500');
+        statusEl.classList.add('animate-pulse-dot');
+      } else {
+        statusEl.classList.remove('animate-pulse-dot');
+        if (status === 'complete') el.classList.add('ring-2', 'ring-green-500');
+      }
+    }
+
+    function renderResult(data) {
+      const d = data || DEMO_RESULT;
+      const complaintsList = document.getElementById('complaints-list');
+      const painList = document.getElementById('pain-points-list');
+      const themesList = document.getElementById('themes-list');
+      const opportunitiesList = document.getElementById('opportunities-list');
+      const topCard = document.getElementById('top-opportunity-card');
+      const topTitle = document.getElementById('top-opportunity-title');
+      const topReason = document.getElementById('top-opportunity-reason');
+
+      if (complaintsList) {
+        complaintsList.innerHTML = (d.complaints_found || []).map(c => `<li class="py-1 border-b border-surface-100 last:border-0">${escapeHtml(c)}</li>`).join('');
+      }
+      const painPoints = d.pain_points_raw ? d.pain_points_raw.split('\n').filter(Boolean).map(s => s.replace(/^\d+\.\s*/, '')) : [];
+      if (painList) painList.innerHTML = painPoints.map(p => `<li>${escapeHtml(p)}</li>`).join('');
+      if (themesList) {
+        const themes = (d.clusters || []).map(c => c.theme);
+        themesList.innerHTML = themes.map(t => `<span class="px-3 py-1.5 rounded-full bg-surface-100 text-surface-700 text-sm font-medium">${escapeHtml(t)}</span>`).join('');
+      }
+      const clusters = d.clusters || [];
+      const opportunities = clusters.map((c, i) => ({
+        title: c.theme,
+        description: (c.evidence || [])[0] || '',
+        impact: (9 - i * 0.3).toFixed(1),
+        effort: (5 + i * 0.5).toFixed(1),
+        badge: i === 0 ? 'High Potential' : i === 1 ? 'Quick Win' : 'Long Term',
+      }));
+      if (opportunitiesList) {
+        opportunitiesList.innerHTML = opportunities.map(o => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg bg-surface-50 border border-surface-100">
+            <div>
+              <p class="font-medium text-surface-900">${escapeHtml(o.title)}</p>
+              <p class="text-sm text-surface-500">${escapeHtml(o.description.slice(0, 80))}${o.description.length > 80 ? '…' : ''}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs text-surface-500">Impact ${o.impact}</span>
+              <span class="text-xs text-surface-500">Effort ${o.effort}</span>
+              <span class="px-2 py-0.5 rounded text-xs font-medium ${o.badge === 'High Potential' ? 'bg-green-100 text-green-800' : o.badge === 'Quick Win' ? 'bg-amber-100 text-amber-800' : 'bg-surface-200 text-surface-700'}">${o.badge}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      const top = d.top_recommendation || {};
+      if (topCard && topTitle && topReason) {
+        topTitle.textContent = top.top_opportunity || '';
+        topReason.textContent = top.reason || '';
+        topCard.classList.toggle('hidden', !top.top_opportunity);
+      }
+      resultsSection.classList.remove('hidden');
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function escapeHtml(s) {
+      const div = document.createElement('div');
+      div.textContent = s;
+      return div.innerHTML;
+    }
+
+    function resetAgents() {
+      AGENT_IDS.forEach((id, i) => setAgentStatus(i, 'idle', 'Idle'));
+    }
+
+    async function runWithBackend(topic) {
+      setProgress(10);
+      resetAgents();
+      let result = null;
+      try {
+        const res = await fetch(`${API_BASE}/analyze/stream`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: topic.trim() || 'college students' }),
+        });
+        if (!res.ok) throw new Error(res.statusText);
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const lines = buffer.split('\n');
+          buffer = lines.pop() || '';
+          for (const line of lines) {
+            if (!line.trim()) continue;
+            try {
+              const obj = JSON.parse(line);
+              if (obj.type === 'step' && AGENT_NAMES[obj.agent] != null) {
+                const idx = AGENT_NAMES[obj.agent] - 1;
+                setAgentStatus(idx, 'running', obj.status);
+                setProgress(20 + idx * 20);
+              }
+              if (obj.type === 'result' && obj.data) result = obj.data;
+              if (obj.type === 'error') throw new Error(obj.message || 'API error');
+            } catch (e) {
+              if (e.message && e.message !== 'API error') console.warn(e);
+            }
+          }
+        }
+        AGENT_IDS.forEach((_, i) => setAgentStatus(i, 'complete', 'Complete'));
+        setProgress(100);
+        renderResult(result);
+      } catch (err) {
+        console.warn('Backend failed, using demo data:', err);
+        runWithDemoData(topic);
+      }
+    }
+
+    function runWithDemoData(topic) {
+      setProgress(10);
+      resetAgents();
+      const delays = [600, 700, 650, 800];
+      delays.forEach((ms, i) => {
+        setTimeout(() => {
+          setAgentStatus(i, 'running', 'Running…');
+          setProgress(20 + (i + 1) * 20);
+        }, delays.slice(0, i).reduce((a, b) => a + b, 0));
+        setTimeout(() => {
+          setAgentStatus(i, 'complete', 'Complete');
+          if (i === 3) {
+            setProgress(100);
+            renderResult({ ...DEMO_RESULT, topic: topic.trim() || DEMO_RESULT.topic });
+          }
+        }, delays.slice(0, i + 1).reduce((a, b) => a + b, 0));
+      });
+    }
+
+    runBtn?.addEventListener('click', async () => {
+      const topic = (topicInput?.value || '').trim();
+      runBtn.disabled = true;
+      try {
+        const health = await fetch(`${API_BASE}/health`, { method: 'GET' }).catch(() => null);
+        if (health?.ok) await runWithBackend(topic);
+        else runWithDemoData(topic);
+      } catch {
+        runWithDemoData(topic);
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+
+    topicInput?.addEventListener('keydown', (e) => { if (e.key === 'Enter') runBtn?.click(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Knowledge base – Data person: replace this with your real content
+
+Add one topic per line or use short paragraphs. The agent will search these when users ask questions.
+
+Example:
+- Our product launches on March 20, 2026.
+- Support email: support@example.com.
+- The hackathon judging starts at 5:45 PM PT.
